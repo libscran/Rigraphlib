@@ -28,6 +28,11 @@ cmake <- biocmake::find()
 options <- biocmake::formatArguments(biocmake::configure(fortran.compiler=FALSE))
 options <- c(options, "-DIGRAPH_WARNINGS_AS_ERRORS=OFF")
 
+# Turning off OpenMP as this doesn't play nice with forked processes, e.g., from MulticoreParam.
+# It's also not supported consistently across platforms (e.g., Apple Clang doesn't have it),
+# so turning it off should also reduce the potential for platform-specific bugs.
+options <- c(options, "-DIGRAPH_OPENMP_SUPPORT=OFF")
+
 # Setting up BLAS and LAPACK.
 X <- sessionInfo()
 blas_path <- X$BLAS
@@ -36,29 +41,29 @@ lapack_path <- X$LAPACK
 if (file.exists(blas_path)) {
     options <- c(options,
         sprintf('-DBLAS_LIBRARIES="%s"', blas_path),
-        "-DIGRAPH_USE_INTERNAL_BLAS=0"
+        "-DIGRAPH_USE_INTERNAL_BLAS=OFF"
     )
 }
 
 if (file.exists(lapack_path)) {
     options <- c(options,
         sprintf('-DLAPACK_LIBRARIES="%s"', lapack_path),
-        "-DIGRAPH_USE_INTERNAL_LAPACK=0"
+        "-DIGRAPH_USE_INTERNAL_LAPACK=OFF"
     )
 }
 
 # Forcing vendored builds of everything else.
 options <- c(options,
-    "-DIGRAPH_USE_INTERNAL_ARPACK=1",
-    "-DIGRAPH_USE_INTERNAL_GLPK=1",
-    "-DIGRAPH_USE_INTERNAL_GMP=1",
-    "-DIGRAPH_USE_INTERNAL_PLFIT=1"
+    "-DIGRAPH_USE_INTERNAL_ARPACK=ON",
+    "-DIGRAPH_USE_INTERNAL_GLPK=ON",
+    "-DIGRAPH_USE_INTERNAL_GMP=ON",
+    "-DIGRAPH_USE_INTERNAL_PLFIT=ON"
 )
 
 # Skipping the optional dependencies.
 options <- c(options,
-    "-DIGRAPH_BISON_SUPPORT=0",
-    "-DIGRAPH_FLEX_SUPPORT=0"
+    "-DIGRAPH_BISON_SUPPORT=OFF",
+    "-DIGRAPH_FLEX_SUPPORT=OFF"
 )
 
 ###################################
